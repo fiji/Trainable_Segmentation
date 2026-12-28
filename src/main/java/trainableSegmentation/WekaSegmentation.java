@@ -7709,7 +7709,7 @@ public class WekaSegmentation {
 			OutputStream os = new FileOutputStream(sFile);
 			if (sFile.getName().endsWith(".gz"))
 				os = new GZIPOutputStream(os);
-			ObjectOutputStream objectOutputStream = new ObjectOutputStream(os);
+			ObjectOutputStream objectOutputStream = new ExamplesOutputStream(os);
 			objectOutputStream.writeObject(numOfClasses);
 			objectOutputStream.writeObject(classLabels);
 			objectOutputStream.writeObject(examples);

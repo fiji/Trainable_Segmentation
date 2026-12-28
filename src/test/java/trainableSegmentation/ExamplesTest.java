@@ -23,6 +23,7 @@ package trainableSegmentation;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
@@ -34,7 +35,10 @@ import java.util.ArrayList;
 import org.junit.Test;
 
 import ij.ImagePlus;
+import ij.gui.Line;
+import ij.gui.PolygonRoi;
 import ij.gui.Roi;
+import ij.process.ByteProcessor;
 
 public class ExamplesTest {
 	@Test
@@ -76,6 +80,32 @@ public class ExamplesTest {
 		} catch (IOException e) {
 			e.printStackTrace();
 			fail("Caught IOException");
+		}
+	}
+
+	@Test
+	public void testSaveThickLineExamples() throws IOException {
+		final ImagePlus image = new ImagePlus("test", new ByteProcessor(100, 100));
+		final Roi line = new Line(10, 10, 50, 50);
+		line.setStrokeWidth(5f);
+		final Roi freeline = new PolygonRoi(new float[] { 10, 20, 40 },
+				new float[] { 60, 80, 70 }, Roi.FREELINE);
+		freeline.setStrokeWidth(9f);
+
+		WekaSegmentation segmentator = new WekaSegmentation(image);
+		segmentator.addExample(0, line, 1);
+		segmentator.addExample(1, freeline, 1);
+
+		final Path path = Files.createTempFile("tws-", ".twse.gz");
+		try {
+			assertTrue(segmentator.saveExamples(path.toString()));
+
+			segmentator = new WekaSegmentation(image);
+			assertTrue(segmentator.loadExamples(path.toString()));
+			assertEquals(5f, segmentator.getExamples(0, 1).get(0).getStrokeWidth(), 0f);
+			assertEquals(9f, segmentator.getExamples(1, 1).get(0).getStrokeWidth(), 0f);
+		} finally {
+			Files.delete(path);
 		}
 	}
 }
