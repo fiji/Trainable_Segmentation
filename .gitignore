@@ -1,8 +1,12 @@
 # Eclipse #
 /.classpath
+/.factorypath
 /.project
 /.settings/
 /doc
 # Maven #
 /target/
 /.DS_Store
+
+# IntelliJ #
+/.idea/
